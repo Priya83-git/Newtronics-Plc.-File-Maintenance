@@ -1,0 +1,74 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INIT-MASTER-FILES.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT STOCK-MASTER ASSIGN TO "STOCK.IDX"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS SM-STOCK-NUM
+               ALTERNATE RECORD KEY IS SM-SUPP-NUM WITH DUPLICATES.
+           SELECT SUPP-MASTER ASSIGN TO "SUPPLIER.IDX"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS SUP-NUM
+               ALTERNATE RECORD KEY IS SUP-NAME WITH DUPLICATES.
+           SELECT STOCK-ARCHIVE ASSIGN TO "ARCHIVE.DAT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD  STOCK-MASTER.
+       01  STOCK-MASTER-REC.
+           05  SM-STOCK-NUM            PIC 9(7).
+           05  SM-QTY-IN-STOCK         PIC 9(5).
+           05  SM-PRICE                PIC 9(4)V99.
+           05  SM-REORDER-LEVEL        PIC 9(3).
+           05  SM-REORDER-QTY          PIC 9(5).
+           05  SM-SUPP-NUM             PIC X(4).
+
+       FD  SUPP-MASTER.
+       01  SUPP-MASTER-REC.
+           05  SUP-NUM                 PIC X(4).
+           05  SUP-NAME                PIC X(20).
+           05  SUP-ADDR                PIC X(40).
+
+       FD  STOCK-ARCHIVE.
+       01  ARCHIVE-REC                 PIC X(30).
+
+       PROCEDURE DIVISION.
+       INIT-PARA.
+           OPEN OUTPUT SUPP-MASTER
+           MOVE "S101" TO SUP-NUM
+           MOVE "ACME ELECTRONICS    " TO SUP-NAME
+           MOVE "12 SILICON WAY, LONDON                  " TO SUP-ADDR
+           WRITE SUPP-MASTER-REC
+
+           MOVE "S202" TO SUP-NUM
+           MOVE "VOLTAIRE COMPONENTS " TO SUP-NAME
+           MOVE "88 CIRCUIT ROAD, MANCHESTER             " TO SUP-ADDR
+           WRITE SUPP-MASTER-REC
+           CLOSE SUPP-MASTER
+
+           OPEN OUTPUT STOCK-MASTER
+           MOVE 7944454 TO SM-STOCK-NUM
+           MOVE 00000   TO SM-QTY-IN-STOCK
+           MOVE 001250  TO SM-PRICE
+           MOVE 010     TO SM-REORDER-LEVEL
+           MOVE 00050   TO SM-REORDER-QTY
+           MOVE "S101"  TO SM-SUPP-NUM
+           WRITE STOCK-MASTER-REC
+
+           MOVE 1234552 TO SM-STOCK-NUM
+           MOVE 00025   TO SM-QTY-IN-STOCK
+           MOVE 004500  TO SM-PRICE
+           MOVE 005     TO SM-REORDER-LEVEL
+           MOVE 00020   TO SM-REORDER-QTY
+           MOVE "S101"  TO SM-SUPP-NUM
+           WRITE STOCK-MASTER-REC
+           CLOSE STOCK-MASTER
+
+           OPEN OUTPUT STOCK-ARCHIVE
+           CLOSE STOCK-ARCHIVE
+           DISPLAY "INDEXED MASTER FILES INITIALIZED."
+           STOP RUN.
